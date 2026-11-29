@@ -62,7 +62,12 @@ export function FeedScreen({ search = false }: { search?: boolean }) {
               title="+ Registrar um rolê"
               onPress={() => navigation.navigate("Compose")}
             />
-            
+            <Field
+              label="Pesquisar pelo nome do lugar"
+              placeholder="Café, parque, restaurante…"
+              value={query}
+              onChangeText={setQuery}
+            />
             
             
             
