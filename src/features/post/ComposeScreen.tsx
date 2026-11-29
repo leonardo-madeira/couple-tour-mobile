@@ -49,7 +49,7 @@ export function ComposeScreen({
   const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  
+  const [confirmDelete, setConfirmDelete] = useState(false);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -127,7 +127,27 @@ export function ComposeScreen({
       if (active()) setBusy(false);
     }
   }
-  
+  async function remove() {
+    if (lock.current || !placeId || !active()) return;
+    lock.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.deleteReview(placeId);
+      if (active()) {
+        refresh();
+        setConfirmDelete(false);
+        setSuccess(
+          "Sua avaliação foi excluída. A avaliação do seu par, se existir, foi preservada.",
+        );
+      }
+    } catch (failure) {
+      if (active()) setError(errorMessage(failure));
+    } finally {
+      lock.current = false;
+      if (active()) setBusy(false);
+    }
+  }
   if (success)
     return (
       <Page>
@@ -321,10 +341,28 @@ export function ComposeScreen({
               picking || !!link.error || (editing && !initialized.current)
             }
           />
-          
+          {editing && (
+            <Button
+              title="Excluir minha avaliação"
+              danger
+              onPress={() => {
+                setError(null);
+                setConfirmDelete(true);
+              }}
+              disabled={busy}
+            />
+          )}
         </>
       )}
-      
+      <Confirm
+        visible={confirmDelete}
+        title="Excluir sua avaliação?"
+        message="Suas notas, relato e fotos serão removidos desta avaliação. A metade do seu par será preservada, se existir."
+        busy={busy}
+        error={error}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={remove}
+      />
     </Page>
   );
 }
