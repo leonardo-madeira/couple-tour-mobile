@@ -1,0 +1,7 @@
+node_modules
+.expo
+dist
+pnpm-lock.yaml
+*.ttf
+*.png
+.env*
