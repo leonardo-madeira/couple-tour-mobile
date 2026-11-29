@@ -11,7 +11,8 @@ Este cliente utiliza a API Java/Spring Boot + JPA/MySQL do projeto original.
 1. Instalar Node.js compatível com Expo SDK 58 e pnpm.
 2. Executar `pnpm install`.
 3. Copiar `.env.example` para `.env` e informar a raiz da API Java, incluindo `/api`.
-4. Executar `pnpm start` e abrir no Expo Go compatível, ou `pnpm web` para prévia.
+4. Executar `pnpm start` e abrir no Expo Go compatível. Para túnel, usar
+   `pnpm start:tunnel`; para prévia no navegador, `pnpm web`.
 
 No celular, `localhost` é o próprio aparelho. Usar o IP LAN do computador que
 executa Spring Boot; no emulador Android padrão, usar `http://10.0.2.2:8080/api`.
@@ -20,6 +21,7 @@ oficial como substituta: os contratos são diferentes.
 
 Verificação: `pnpm check`. Exportação: `pnpm exec expo export --platform all`.
 Fontes e marca reutilizadas do CoupleTour oficial; licenças em `src/assets`.
+
 
 ## Organização
 
@@ -32,3 +34,6 @@ Fontes e marca reutilizadas do CoupleTour oficial; licenças em `src/assets`.
 
 A sessão é mantida em memória e não é gravada em arquivos ou armazenamento web.
 Reabrir o aplicativo exige login. Tokens e credenciais não devem ser versionados.
+
+Referências técnicas: [React Navigation](https://reactnavigation.org/docs/getting-started/)
+e [Expo ImagePicker](https://docs.expo.dev/versions/v58.0.0/sdk/imagepicker/).
