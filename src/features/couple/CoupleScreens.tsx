@@ -173,3 +173,219 @@ export function LinkScreen() {
     </Page>
   );
 }
+
+export function CoupleScreen({ publicId }: { publicId?: string }) {
+  const api = useApi();
+  const { session } = useSession();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStack>>();
+  const link = useRemote((signal) => api.link(signal), !publicId);
+  const profile = useRemote(
+    (signal) => api.couple(publicId, signal),
+    !!publicId || link.data?.vinculado === true,
+  );
+  const action = useAction();
+  const data = profile.data;
+  const own = data?.podeEditarA || data?.podeEditarB;
+  const posts = data?.feedCasal ?? [];
+  const average = posts.length
+    ? posts.reduce((sum, post) => sum + Number(post.notaMediaCasal ?? 0), 0) /
+      posts.length
+    : null;
+  if (!publicId && link.data && !link.data.vinculado)
+    return (
+      <Page>
+        <Text style={s.title}>O espaço de vocês.</Text>
+        <Text style={s.subtitle}>
+          Conecte seu perfil ao do seu par para começar a guardar memórias
+          juntos.
+        </Text>
+        <Button
+          title="Conectar meu par"
+          onPress={() => navigation.navigate("Link")}
+        />
+      </Page>
+    );
+  return (
+    <View style={s.screen}>
+      <FlatList
+        data={posts}
+        keyExtractor={postKey}
+        contentContainerStyle={s.content}
+        refreshing={profile.loading || link.loading}
+        onRefresh={() => {
+          link.reload();
+          profile.reload();
+        }}
+        initialNumToRender={2}
+        ListHeaderComponent={
+          <View style={{ gap: 18, marginBottom: 20 }}>
+            <Notice
+              message={link.error ?? profile.error}
+              error
+              onRetry={() => {
+                link.reload();
+                profile.reload();
+              }}
+            />
+            {!data && (profile.loading || link.loading) && <Loading />}
+            {data && (
+              <>
+                <View
+                  style={{ alignItems: "center", gap: 16, paddingVertical: 18 }}
+                >
+                  <View style={s.row}>
+                    <Avatar name={data.nomeA} uri={data.fotoAUrl} size={90} />
+                    <Text style={[s.title, { color: colors.coral }]}>&</Text>
+                    <Avatar
+                      name={data.nomeB}
+                      uri={data.fotoBUrl}
+                      size={90}
+                      color={colors.orange}
+                    />
+                  </View>
+                  <Text style={[s.title, { textAlign: "center" }]}>
+                    {data.nomeA} & {data.nomeB}
+                  </Text>
+                  <Text style={s.subtitle}>
+                    {data.contagemSeguidores}{" "}
+                    {data.contagemSeguidores === 1 ? "seguidor" : "seguidores"}
+                  </Text>
+                </View>
+                <View
+                  style={[s.card, s.row, { justifyContent: "space-around" }]}
+                >
+                  {[
+                    { title: "Rolês", value: String(posts.length) },
+                    {
+                      title: "Lugares",
+                      value: String(
+                        new Set(posts.map((post) => post.lugarId)).size,
+                      ),
+                    },
+                    { title: "Nota média", value: scoreText(average) },
+                  ].map((item) => (
+                    <View
+                      key={item.title}
+                      style={{ alignItems: "center", gap: 6 }}
+                    >
+                      <Text style={s.title}>{item.value}</Text>
+                      <Text style={s.caption}>{item.title}</Text>
+                    </View>
+                  ))}
+                </View>
+                {own ? (
+                  <Button
+                    title="Escrever sobre meu par"
+                    secondary
+                    onPress={() => navigation.navigate("Answers")}
+                  />
+                ) : (
+                  <Button
+                    title={data.seguindo ? "Deixar de seguir" : "Seguir casal"}
+                    busy={action.busy}
+                    onPress={() =>
+                      publicId &&
+                      action.run(
+                        () => api.follow(publicId, !data.seguindo),
+                        data.seguindo
+                          ? "Você deixou de seguir este casal."
+                          : "Agora você acompanha este casal.",
+                        profile.reload,
+                      )
+                    }
+                  />
+                )}
+                <Notice message={action.error} error />
+                <Notice message={action.success} />
+                {[
+                  {
+                    name: data.nomeA,
+                    labels: [
+                      data.label1ParaB,
+                      data.label2ParaB,
+                      data.label3ParaB,
+                    ],
+                    answers: [
+                      data.respostaA1,
+                      data.respostaA2,
+                      data.respostaA3,
+                    ],
+                    color: colors.coral,
+                  },
+                  {
+                    name: data.nomeB,
+                    labels: [
+                      data.label1ParaA,
+                      data.label2ParaA,
+                      data.label3ParaA,
+                    ],
+                    answers: [
+                      data.respostaB1,
+                      data.respostaB2,
+                      data.respostaB3,
+                    ],
+                    color: colors.orange,
+                  },
+                ].map((member, side) => (
+                  <View
+                    key={side}
+                    style={[
+                      s.card,
+                      { borderTopColor: member.color, borderTopWidth: 3 },
+                    ]}
+                  >
+                    <Text style={[s.label, { color: member.color }]}>
+                      {member.name} conta…
+                    </Text>
+                    {member.labels.map((label, index) => (
+                      <View key={index} style={{ gap: 6 }}>
+                        <Text style={s.caption}>{label}</Text>
+                        <Text style={s.text}>
+                          {member.answers[index] ||
+                            "Essa parte da história ainda vai ser escrita."}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                ))}
+                <Text style={s.title}>Nossos rolês</Text>
+              </>
+            )}
+          </View>
+        }
+        ListEmptyComponent={
+          !profile.loading && data ? (
+            <Text style={s.subtitle}>
+              As primeiras memórias de vocês vão aparecer aqui.
+            </Text>
+          ) : undefined
+        }
+        renderItem={({ item }) => (
+          <PostCard
+            post={item}
+            userId={session?.user.publicId ?? ""}
+            onOpenCouple={() => {}}
+            onReview={(edit) =>
+              navigation.navigate("Compose", {
+                placeId: item.lugarId,
+                placeName: item.lugarNome,
+                edit,
+              })
+            }
+          />
+        )}
+      />
+    </View>
+  );
+}
+
+export function CoupleProfileScreen({
+  route,
+}: NativeStackScreenProps<RootStack, "CoupleProfile">) {
+  return (
+    <CoupleScreen
+      key={route.params.publicId}
+      publicId={route.params.publicId}
+    />
+  );
+}
