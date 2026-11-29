@@ -389,3 +389,102 @@ export function CoupleProfileScreen({
     />
   );
 }
+
+export function AnswersScreen() {
+  const api = useApi();
+  const answers = useRemote((signal) => api.answers(signal));
+  const [values, setValues] = useState(["", "", ""]);
+  const initialized = useRef(false);
+  const [photo, setPhoto] = useState<LocalPhoto | null>(null);
+  const [picking, setPicking] = useState(false);
+  const action = useAction();
+  useEffect(() => {
+    if (answers.data && !initialized.current) {
+      initialized.current = true;
+      setValues([
+        answers.data.resposta1 ?? "",
+        answers.data.resposta2 ?? "",
+        answers.data.resposta3 ?? "",
+      ]);
+    }
+  }, [answers.data]);
+  async function save() {
+    const body = new FormData();
+    values.forEach((value, index) =>
+      body.append(`resposta${index + 1}`, value.trim()),
+    );
+    if (photo) await appendPhoto(body, "fotoPerfil", photo);
+    return api.saveAnswers(body);
+  }
+  return (
+    <Page>
+      <Text style={s.title}>Seu par, pelo seu olhar.</Text>
+      <Text style={s.subtitle}>
+        Pequenas respostas que contam a história de vocês. Todos os campos são
+        opcionais.
+      </Text>
+      {answers.loading && !initialized.current && <Loading />}
+      <Notice message={answers.error} error onRetry={answers.reload} />
+      {answers.data && (
+        <>
+          {[answers.data.label1, answers.data.label2, answers.data.label3].map(
+            (label, index) => (
+              <Field
+                key={index}
+                label={label}
+                value={values[index] ?? ""}
+                onChangeText={(text) =>
+                  setValues((current) =>
+                    current.map((value, position) =>
+                      index === position ? text : value,
+                    ),
+                  )
+                }
+                multiline
+                editable={!action.busy}
+              />
+            ),
+          )}
+          {photo && (
+            <Image
+              source={{ uri: photo.uri }}
+              style={{
+                width: 120,
+                height: 120,
+                borderRadius: 60,
+                alignSelf: "center",
+              }}
+            />
+          )}
+          <Button
+            title={
+              photo ? "Trocar foto escolhida" : "Escolher minha foto de perfil"
+            }
+            secondary
+            busy={picking}
+            disabled={action.busy}
+            onPress={() => {
+              setPicking(true);
+              void action
+                .run(async () => {
+                  const images = await choosePhotos(1);
+                  setPhoto(images[0] ?? null);
+                }, "Seleção de foto concluída. Salve para atualizar o perfil.")
+                .finally(() => setPicking(false));
+            }}
+          />
+          <Notice message={action.error} error />
+          <Notice message={action.success} />
+          <Button
+            title="Salvar meu lado"
+            busy={action.busy}
+            disabled={picking}
+            onPress={() =>
+              action.run(save, "Seu lado do perfil foi atualizado!")
+            }
+          />
+        </>
+      )}
+    </Page>
+  );
+}
