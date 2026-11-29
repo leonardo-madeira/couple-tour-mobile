@@ -5,3 +5,8 @@ dist/
 .env.local
 *.zip
 *.log
+__pycache__/
+.venv/
+.DS_Store
+/docs/
+/scripts/
