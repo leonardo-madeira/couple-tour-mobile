@@ -68,9 +68,35 @@ export function FeedScreen({ search = false }: { search?: boolean }) {
               value={query}
               onChangeText={setQuery}
             />
-            
-            
-            
+            <Text style={s.label}>Ordenar por</Text>
+            <View style={s.row}>
+              {(
+                [
+                  { id: "name", label: "Nome do lugar" },
+                  { id: "date", label: "Data" },
+                  { id: "score", label: "Nota" },
+                ] as const
+              ).map((item) => (
+                <Chip
+                  key={item.id}
+                  title={item.label}
+                  selected={field === item.id}
+                  onPress={() => setField(item.id)}
+                />
+              ))}
+            </View>
+            <View style={s.row}>
+              <Chip
+                title="↑ Crescente"
+                selected={ascending}
+                onPress={() => setAscending(true)}
+              />
+              <Chip
+                title="↓ Decrescente"
+                selected={!ascending}
+                onPress={() => setAscending(false)}
+              />
+            </View>
             
             <Notice message={feed.error} error onRetry={feed.reload} />
             {feed.data && (
