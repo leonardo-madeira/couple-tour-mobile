@@ -7,8 +7,23 @@
     "icon": "./src/assets/app-icon.png",
     "userInterfaceStyle": "light",
     "ios": { "supportsTablet": true },
-    "android": { "package": "com.gableo.coupletour.lab", "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.CAMERA"] },
-    "plugins": [["expo-image-picker", { "photosPermission": "Escolha fotos para guardar as memórias dos seus rolês.", "cameraPermission": false, "microphonePermission": false }]],
+    "android": {
+      "package": "com.gableo.coupletour.lab",
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Escolha fotos para guardar as memórias dos seus rolês.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
     "web": { "bundler": "metro", "favicon": "./src/assets/app-icon.png" }
   }
 }
