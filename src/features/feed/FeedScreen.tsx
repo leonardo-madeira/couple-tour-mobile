@@ -97,7 +97,23 @@ export function FeedScreen({ search = false }: { search?: boolean }) {
                 onPress={() => setAscending(false)}
               />
             </View>
-            
+            {categories.length > 0 && (
+              <View style={s.row}>
+                <Chip
+                  title="Todas as categorias"
+                  selected={!category}
+                  onPress={() => setCategory("")}
+                />
+                {categories.map((item) => (
+                  <Chip
+                    key={item}
+                    title={item}
+                    selected={category === item}
+                    onPress={() => setCategory(item)}
+                  />
+                ))}
+              </View>
+            )}
             <Notice message={feed.error} error onRetry={feed.reload} />
             {feed.data && (
               <Text style={s.caption}>
