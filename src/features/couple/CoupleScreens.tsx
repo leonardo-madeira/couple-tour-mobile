@@ -1,18 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-
 import { FlatList, Image, Text, View } from "react-native";
-
 import { useNavigation } from "@react-navigation/native";
-
 import type {
   NativeStackNavigationProp,
   NativeStackScreenProps,
 } from "@react-navigation/native-stack";
-
 import { errorMessage } from "../../api/client";
-
 import type { LocalPhoto } from "../../api/types";
-
 import {
   Avatar,
   Button,
@@ -22,21 +16,13 @@ import {
   Notice,
   Page,
 } from "../../components/ui";
-
 import { useApi, useSession } from "../../context/SessionContext";
-
 import { useRemote } from "../../hooks/useRemote";
-
 import type { RootStack } from "../../navigation/types";
-
 import { colors, styles as s } from "../../theme";
-
 import { PostCard } from "../feed/PostCard";
-
 import { postKey, scoreText } from "../feed/model";
-
 import { appendPhoto, choosePhotos } from "../post/photos";
-
 function useAction() {
   const { session, isCurrent, refresh } = useSession();
   const token = session?.token ?? "";
@@ -77,7 +63,6 @@ function useAction() {
   }
   return { busy, error, success, run };
 }
-
 export function LinkScreen() {
   const api = useApi();
   const status = useRemote((signal) => api.link(signal));
@@ -173,7 +158,6 @@ export function LinkScreen() {
     </Page>
   );
 }
-
 export function CoupleScreen({ publicId }: { publicId?: string }) {
   const api = useApi();
   const { session } = useSession();
@@ -378,7 +362,6 @@ export function CoupleScreen({ publicId }: { publicId?: string }) {
     </View>
   );
 }
-
 export function CoupleProfileScreen({
   route,
 }: NativeStackScreenProps<RootStack, "CoupleProfile">) {
@@ -389,7 +372,6 @@ export function CoupleProfileScreen({
     />
   );
 }
-
 export function AnswersScreen() {
   const api = useApi();
   const answers = useRemote((signal) => api.answers(signal));
@@ -484,6 +466,46 @@ export function AnswersScreen() {
             }
           />
         </>
+      )}
+    </Page>
+  );
+}
+export function AccountScreen() {
+  const { session, signOut } = useSession();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStack>>();
+  const [confirm, setConfirm] = useState(false);
+  return (
+    <Page>
+      <Text style={s.title}>Seu cantinho.</Text>
+      <View style={s.card}>
+        <Avatar name={session?.user.nome ?? ""} size={70} />
+        <Text style={s.title}>{session?.user.nome}</Text>
+        <Text style={s.text}>{session?.user.email}</Text>
+        <Text style={s.caption}>
+          Nascimento:{" "}
+          {session?.user.dataNascimento.split("-").reverse().join("/")}
+        </Text>
+      </View>
+      <Button
+        title="Gerenciar vínculo com meu par"
+        secondary
+        onPress={() => navigation.navigate("Link")}
+      />
+      <Button
+        title="Sair da minha conta"
+        secondary
+        onPress={() => setConfirm(true)}
+      />
+      {confirm && (
+        <View style={s.card}>
+          <Text style={s.text}>Deseja sair da sua conta?</Text>
+          <Button
+            title="Continuar no app"
+            secondary
+            onPress={() => setConfirm(false)}
+          />
+          <Button title="Confirmar saída" onPress={signOut} />
+        </View>
       )}
     </Page>
   );
