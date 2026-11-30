@@ -11,6 +11,36 @@ import {
   reviewQuestions,
   scoreText,
 } from "./model";
+function ReviewText({ text, color }: { text: string; color: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const compact = text.replace(/\s+/g, " ").trim();
+  const canExpand = compact.length > 180;
+  const preview = compact.slice(0, 180).replace(/\s+\S*$/, "");
+  return (
+    <View>
+      <Text style={s.text}>
+        {canExpand && !expanded ? `${preview}…` : text}
+      </Text>
+      {canExpand && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${expanded ? "Recolher" : "Expandir"} avaliação`}
+          accessibilityState={{ expanded }}
+          onPress={() => setExpanded((value) => !value)}
+          style={{
+            alignSelf: "flex-start",
+            minHeight: 44,
+            justifyContent: "center",
+          }}
+        >
+          <Text style={[s.label, { color }]}>
+            {expanded ? "Ler menos" : "Ler mais"}
+          </Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
 export function PostCard({
   post,
   userId,
@@ -145,7 +175,11 @@ export function PostCard({
                   : scoreText(member.score)}
               </Text>
               {member.review ? (
-                <Text style={s.text}>{member.review}</Text>
+                <ReviewText
+                  key={member.review}
+                  text={member.review}
+                  color={member.color}
+                />
               ) : (
                 <Text style={s.caption}>Ainda não avaliou.</Text>
               )}
