@@ -11,7 +11,8 @@ import {
   CoupleScreen,
   LinkScreen,
 } from "../features/couple/CoupleScreens";
-import { FeedScreen, SearchScreen } from "../features/feed/FeedScreen";
+import { FeedScreen } from "../features/feed/FeedScreen";
+import { SearchScreen } from "../features/feed/SearchScreen";
 import { ComposeScreen } from "../features/post/ComposeScreen";
 import { colors, fonts } from "../theme";
 import type { RootStack, Tabs } from "./types";
