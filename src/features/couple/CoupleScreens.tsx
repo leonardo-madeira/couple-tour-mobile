@@ -475,13 +475,16 @@ export function AccountScreen() {
   const api = useApi();
   const { session, signOut, updateUser } = useSession();
   const navigation = useNavigation<NativeStackNavigationProp<RootStack>>();
+  const link = useRemote((signal) => api.link(signal));
   const profileAction = useAction();
+  const disconnectAction = useAction();
   const [confirm, setConfirm] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [birthday, setBirthday] = useState("");
-  const busy = profileAction.busy;
+  const busy = profileAction.busy || disconnectAction.busy;
 
   function editProfile() {
     setName(session?.user.nome ?? "");
@@ -557,6 +560,7 @@ export function AccountScreen() {
           <Button
             title="Salvar alterações"
             busy={profileAction.busy}
+            disabled={disconnectAction.busy}
             onPress={() =>
               profileAction.run(
                 saveProfile,
@@ -583,12 +587,29 @@ export function AccountScreen() {
           />
         </>
       )}
-      <Button
-        title="Gerenciar vínculo com meu par"
-        secondary
-        disabled={busy}
-        onPress={() => navigation.navigate("Link")}
-      />
+      <Notice message={link.error} error onRetry={link.reload} />
+      <Notice message={disconnectAction.success} />
+      {link.loading && !link.data && <Loading />}
+      {link.data?.vinculado ? (
+        <View style={s.card}>
+          <Text style={s.text}>
+            Seu par: {link.data.parceiro?.nome ?? "Par vinculado"}
+          </Text>
+          <Button
+            title="Desvincular do meu par"
+            danger
+            disabled={busy || link.loading}
+            onPress={() => setConfirmDisconnect(true)}
+          />
+        </View>
+      ) : link.data ? (
+        <Button
+          title="Conectar meu par"
+          secondary
+          disabled={busy}
+          onPress={() => navigation.navigate("Link")}
+        />
+      ) : null}
       <Button
         title="Sair da minha conta"
         secondary
@@ -606,6 +627,25 @@ export function AccountScreen() {
           <Button title="Confirmar saída" onPress={signOut} />
         </View>
       )}
+      <Confirm
+        visible={confirmDisconnect}
+        title="Desvincular do seu par?"
+        message="Os registros conjuntos deixarão de aparecer. As contas individuais serão preservadas."
+        confirmLabel="Confirmar desvínculo"
+        busy={disconnectAction.busy}
+        error={disconnectAction.error}
+        onCancel={() => setConfirmDisconnect(false)}
+        onConfirm={() =>
+          disconnectAction.run(
+            () => api.disconnect(),
+            "Você se desvinculou do seu par.",
+            () => {
+              setConfirmDisconnect(false);
+              link.reload();
+            },
+          )
+        }
+      />
     </Page>
   );
 }
