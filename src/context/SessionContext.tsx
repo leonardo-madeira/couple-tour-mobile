@@ -17,6 +17,7 @@ interface SessionContextValue {
   session: Session | null;
   signIn: (token: string) => Promise<void>;
   signOut: () => void;
+  updateUser: (token: string, user: User) => void;
   revision: number;
   refresh: () => void;
   isCurrent: (token: string) => boolean;
@@ -40,6 +41,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
     tokenRef.current = token;
     setSession({ token, user });
   }, []);
+  const updateUser = useCallback((token: string, user: User) => {
+    if (tokenRef.current !== token) return;
+    setSession((current) =>
+      current?.token === token ? { ...current, user } : current,
+    );
+  }, []);
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
   const isCurrent = useCallback(
     (token: string) => tokenRef.current === token,
@@ -47,7 +54,15 @@ export function SessionProvider({ children }: PropsWithChildren) {
   );
   return (
     <SessionContext.Provider
-      value={{ session, signIn, signOut, revision, refresh, isCurrent }}
+      value={{
+        session,
+        signIn,
+        signOut,
+        updateUser,
+        revision,
+        refresh,
+        isCurrent,
+      }}
     >
       {children}
     </SessionContext.Provider>
