@@ -5,7 +5,7 @@ import type {
   NativeStackNavigationProp,
   NativeStackScreenProps,
 } from "@react-navigation/native-stack";
-import { errorMessage } from "../../api/client";
+import { ApiError, errorMessage } from "../../api/client";
 import type { LocalPhoto } from "../../api/types";
 import {
   Avatar,
@@ -22,6 +22,7 @@ import type { RootStack } from "../../navigation/types";
 import { colors, styles as s } from "../../theme";
 import { PostCard } from "../feed/PostCard";
 import { postKey, scoreText } from "../feed/model";
+import { birthDate } from "../post/model";
 import { appendPhoto, choosePhotos } from "../post/photos";
 function useAction() {
   const { session, isCurrent, refresh } = useSession();
@@ -471,9 +472,42 @@ export function AnswersScreen() {
   );
 }
 export function AccountScreen() {
-  const { session, signOut } = useSession();
+  const api = useApi();
+  const { session, signOut, updateUser } = useSession();
   const navigation = useNavigation<NativeStackNavigationProp<RootStack>>();
+  const profileAction = useAction();
   const [confirm, setConfirm] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [birthday, setBirthday] = useState("");
+  const busy = profileAction.busy;
+
+  function editProfile() {
+    setName(session?.user.nome ?? "");
+    setEmail(session?.user.email ?? "");
+    setBirthday(
+      session?.user.dataNascimento.split("-").reverse().join("/") ?? "",
+    );
+    setEditing(true);
+  }
+  async function saveProfile() {
+    const date = birthDate(birthday.trim());
+    if (!name.trim()) throw new ApiError("Informe seu nome.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      throw new ApiError("Informe um e-mail válido.");
+    if (!date)
+      throw new ApiError(
+        "Informe um nascimento válido em DD/MM/AAAA, sem data futura.",
+      );
+    const token = session?.token ?? "";
+    const user = await api.updateMe({
+      nome: name.trim(),
+      email: email.trim(),
+      dataNascimento: date,
+    });
+    updateUser(token, user);
+  }
   return (
     <Page>
       <Text style={s.title}>Seu cantinho.</Text>
@@ -486,14 +520,79 @@ export function AccountScreen() {
           {session?.user.dataNascimento.split("-").reverse().join("/")}
         </Text>
       </View>
+      {editing ? (
+        <View style={s.card}>
+          <Text style={[s.title, { fontSize: 23 }]}>
+            Editar minhas informações
+          </Text>
+          <Field
+            label="Nome"
+            value={name}
+            onChangeText={setName}
+            maxLength={255}
+            editable={!busy}
+            autoComplete="name"
+          />
+          <Field
+            label="E-mail"
+            value={email}
+            onChangeText={setEmail}
+            maxLength={255}
+            editable={!busy}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+          />
+          <Field
+            label="Nascimento (DD/MM/AAAA)"
+            value={birthday}
+            onChangeText={setBirthday}
+            maxLength={10}
+            editable={!busy}
+            placeholder="DD/MM/AAAA"
+            keyboardType="numbers-and-punctuation"
+          />
+          <Notice message={profileAction.error} error />
+          <Button
+            title="Salvar alterações"
+            busy={profileAction.busy}
+            onPress={() =>
+              profileAction.run(
+                saveProfile,
+                "Suas informações foram atualizadas!",
+                () => setEditing(false),
+              )
+            }
+          />
+          <Button
+            title="Cancelar edição"
+            secondary
+            disabled={busy}
+            onPress={() => setEditing(false)}
+          />
+        </View>
+      ) : (
+        <>
+          <Notice message={profileAction.success} />
+          <Button
+            title="Editar minhas informações"
+            secondary
+            disabled={busy}
+            onPress={editProfile}
+          />
+        </>
+      )}
       <Button
         title="Gerenciar vínculo com meu par"
         secondary
+        disabled={busy}
         onPress={() => navigation.navigate("Link")}
       />
       <Button
         title="Sair da minha conta"
         secondary
+        disabled={busy}
         onPress={() => setConfirm(true)}
       />
       {confirm && (
