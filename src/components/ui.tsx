@@ -213,6 +213,7 @@ export function Confirm({
   onCancel,
   onConfirm,
   error,
+  confirmLabel = "Confirmar exclusão",
 }: {
   visible: boolean;
   title: string;
@@ -221,6 +222,7 @@ export function Confirm({
   onCancel: () => void;
   onConfirm: () => void;
   error?: string | null;
+  confirmLabel?: string;
 }) {
   return (
     <Modal
@@ -245,12 +247,7 @@ export function Confirm({
             onPress={onCancel}
             disabled={busy}
           />
-          <Button
-            title="Confirmar exclusão"
-            danger
-            onPress={onConfirm}
-            busy={busy}
-          />
+          <Button title={confirmLabel} danger onPress={onConfirm} busy={busy} />
         </View>
       </View>
     </Modal>
