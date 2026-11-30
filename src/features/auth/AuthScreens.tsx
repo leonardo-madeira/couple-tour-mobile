@@ -16,7 +16,7 @@ import { useSession } from "../../context/SessionContext";
 import { useRemote } from "../../hooks/useRemote";
 import type { RootStack } from "../../navigation/types";
 import { styles as s } from "../../theme";
-import { birthDate } from "../post/model";
+import { birthDate, formatBirthDate } from "../post/model";
 export function LoginScreen({
   navigation,
 }: NativeStackScreenProps<RootStack, "Login">) {
@@ -168,8 +168,8 @@ export function RegisterScreen({
       <Field
         label="Nascimento (DD/MM/AAAA) *"
         value={date}
-        onChangeText={setDate}
-        keyboardType="numbers-and-punctuation"
+        onChangeText={(value) => setDate(formatBirthDate(value))}
+        keyboardType="number-pad"
         maxLength={10}
         placeholder="25/08/2000"
         editable={!busy}
