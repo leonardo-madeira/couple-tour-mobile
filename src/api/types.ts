@@ -55,14 +55,14 @@ export interface Post {
   notaMediaB: number | null;
   descA: string | null;
   descB: string | null;
-  anota1?: number | null;
-  anota2?: number | null;
-  anota3?: number | null;
-  anota4?: number | null;
-  bnota1?: number | null;
-  bnota2?: number | null;
-  bnota3?: number | null;
-  bnota4?: number | null;
+  ANota1?: number | null;
+  ANota2?: number | null;
+  ANota3?: number | null;
+  ANota4?: number | null;
+  BNota1?: number | null;
+  BNota2?: number | null;
+  BNota3?: number | null;
+  BNota4?: number | null;
 }
 export interface SavedPhoto {
   id: number;

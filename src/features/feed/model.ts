@@ -11,7 +11,7 @@ export function criterionScores(
   side: "a" | "b",
 ): (number | null)[] {
   return [1, 2, 3, 4].map((index) => {
-    const key = `${side}nota${index}` as keyof Post;
+    const key = `${side.toUpperCase()}Nota${index}` as keyof Post;
     const value = post[key];
     return value == null || !Number.isFinite(Number(value))
       ? null

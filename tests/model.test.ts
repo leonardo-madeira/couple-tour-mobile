@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  criterionScores,
   ownReview,
   photoUrls,
   selectPosts,
@@ -79,5 +80,28 @@ test("fotos descartam conteúdo que não é uma URL HTTP", () => {
       "https://example.com/a.jpg, javascript:alert(1),http://example.com/b.jpg",
     ),
     ["https://example.com/a.jpg", "http://example.com/b.jpg"],
+  );
+});
+
+// Nomes observados no JSON real da API Java (FeedProjection/Jackson).
+test("notas por questão usam ANota/BNota e preservam zero e metade pendente", () => {
+  const item = post({
+    ANota1: 0,
+    ANota2: 8.5,
+    ANota3: 9,
+    ANota4: 10,
+    BNota1: null,
+    BNota2: null,
+    BNota3: null,
+    BNota4: null,
+  });
+  assert.deepEqual(criterionScores(item, "a"), [0, 8.5, 9, 10]);
+  assert.deepEqual(criterionScores(item, "b"), [null, null, null, null]);
+  assert.deepEqual(
+    criterionScores(
+      post({ BNota1: 7, BNota2: 0, BNota3: 6.5, BNota4: 10 }),
+      "b",
+    ),
+    [7, 0, 6.5, 10],
   );
 });
