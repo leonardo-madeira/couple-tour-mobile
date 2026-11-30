@@ -115,3 +115,5 @@ export interface LocalPhoto {
   name: string;
   type: string;
 }
+
+export type ProfileUpdate = Pick<User, "nome" | "email" | "dataNascimento">;

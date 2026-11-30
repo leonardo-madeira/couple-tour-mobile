@@ -5,6 +5,7 @@ import type {
   CoupleAnswers,
   LinkStatus,
   Place,
+  ProfileUpdate,
   Post,
   Pronoun,
   Registration,
@@ -29,6 +30,7 @@ export function createServices(token: string) {
   const send = <T>(path: string, method: string, body?: unknown) =>
     request<T>(path, { token, method, body });
   return {
+    updateMe: (body: ProfileUpdate) => send<User>("/usuarios/me", "PUT", body),
     me: (signal?: AbortSignal) => get<User>("/usuarios/me", signal),
     feed: (signal?: AbortSignal) => get<Post[]>("/feed", signal),
     categories: (signal?: AbortSignal) =>
